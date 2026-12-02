@@ -37,29 +37,25 @@ BaseFB:    &BaseFB    {type: fallback,     interval: 300, lazy: true, url: 'http
 BaseHash:  &BaseHash  {type: load-balance, interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', strategy: consistent-hashing, hidden: true}
 BaseRobin: &BaseRobin {type: load-balance, interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', strategy: round-robin, hidden: true}
 
-# 节点地区筛选正则
+# 节点地区筛选正则 (mihomo 的 Go regexp/RE2 不支持 lookaround)
 # 两条铁律, 改之前务必先看:
 #  1) 绝不使用裸的单字中文 (日/美/英/港/台/韩/德/法...)。机场前缀会被误命中 ——
 #     例如 additional-prefix 设成 '[日用] ' 时, 裸的 "日" 会让该机场的每个节点
 #     都被判成日本节点。一律用双字国名/城市名。
-#  2) 拉丁字母国家代码一律用 (?<![a-z])xx(?![a-z]) 包边界, 否则 Russia 会被判成
-#     us, Ukraine 判成 uk, No.1 判成挪威, 10Gb 判成英国, example 判成波兰。
+#  2) 为兼容 RE2, 不使用前后行断言; 英文优先写完整地名, 避免短代码误命中。
 # 如果你的机场节点名既没有 flag emoji 也没有国家代码 (例如只写 "日 01"),
 # 请自行往对应 Filter 里补上你机场用的写法。
-FilterHK: &FilterHK '^(?=.*(?i)(香港|沪港|滬港|广港|廣港|深港|京港|🇭🇰|(?<![a-z])(?:hk|hkg|hongkong|hong\s?kong)(?![a-z])))(?!.*(?i)(台湾|臺灣|🇹🇼)).*$'
-FilterTW: &FilterTW '^(?=.*(?i)(台湾|臺灣|台北|臺北|台中|臺中|台南|臺南|沪台|滬台|广台|廣台|深台|🇹🇼|(?<![a-z])(?:tw|twn|taiwan|tpe|khh)(?![a-z]))).*$'
-FilterJP: &FilterJP '^(?=.*(?i)(日本|東京|东京|大阪|埼玉|名古屋|福冈|福岡|沪日|滬日|广日|廣日|深日|川日|泉日|🇯🇵|(?<![a-z])(?:jp|jpn|japan|nrt|hnd|kix|itm|tyo)(?![a-z]))).*$'
-FilterKR: &FilterKR '^(?=.*(?i)(韩国|韓國|首尔|首爾|沪韩|滬韩|广韩|廣韓|深韩|🇰🇷|(?<![a-z])(?:kr|kor|korea|icn|gmp)(?![a-z]))).*$'
-FilterSG: &FilterSG '^(?=.*(?i)(新加坡|狮城|獅城|沪新|滬新|广新|廣新|深新|🇸🇬|(?<![a-z])(?:sg|sgp|singapore|sin)(?![a-z]))).*$'
-FilterUS: &FilterUS '^(?=.*(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|硅谷|凤凰城|鳳凰城|达拉斯|達拉斯|西雅图|西雅圖|纽约|紐約|沪美|滬美|广美|廣美|深美|🇺🇸|(?<![a-z])(?:us|usa|united\s?states|lax|sjc|jfk|ord|sea|iad|dfw|mia)(?![a-z])))(?!.*(?i)(🇦🇺|澳大利亚|澳洲|(?<![a-z])(?:au|aus|australia)(?![a-z]))).*$'
-FilterUK: &FilterUK '^(?=.*(?i)(英国|英國|伦敦|倫敦|🇬🇧|(?<![a-z])(?:uk|gbr|london|kingdom|lhr|lgw)(?![a-z]))).*$'
-FilterEU: &FilterEU '^(?=.*(?i)(德国|德國|法国|法國|荷兰|荷蘭|瑞典|瑞士|意大利|義大利|西班牙|葡萄牙|波兰|波蘭|奥地利|奧地利|比利时|比利時|捷克|丹麦|丹麥|芬兰|芬蘭|爱尔兰|愛爾蘭|挪威|匈牙利|罗马尼亚|羅馬尼亞|希腊|希臘|土耳其|俄罗斯|俄羅斯|莫斯科|法兰克福|法蘭克福|阿姆斯特丹|苏黎世|蘇黎世|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|🇮🇹|🇪🇸|🇵🇹|🇵🇱|🇦🇹|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇭🇺|🇷🇴|🇬🇷|🇹🇷|🇷🇺|(?<![a-z])(?:de|deu|fr|fra|nl|nld|se|swe|ch|che|it|ita|es|esp|pt|prt|pl|pol|aut|austria|bel|belgium|cz|cze|dk|dnk|fi|fin|ie|irl|nor|norway|hu|hun|ro|rou|gr|grc|ru|rus|tr|tur|cdg|ams|arn|mad|lis|vie|waw|zrh|bru)(?![a-z])))(?!.*(?i)(英国|英國|伦敦|倫敦|🇬🇧|(?<![a-z])(?:uk|london)(?![a-z]))).*$'
-# 其他地区: 排除上面所有已划分地区, 同时排除机场的信息节点
-FilterOT: &FilterOT '^(?!.*(?i)(香港|沪港|滬港|广港|廣港|深港|京港|台湾|臺灣|台北|臺北|台中|臺中|台南|臺南|沪台|滬台|广台|廣台|深台|日本|東京|东京|大阪|埼玉|名古屋|福冈|福岡|沪日|滬日|广日|廣日|深日|川日|泉日|韩国|韓國|首尔|首爾|沪韩|滬韩|广韩|廣韓|深韩|新加坡|狮城|獅城|沪新|滬新|广新|廣新|深新|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|硅谷|凤凰城|鳳凰城|达拉斯|達拉斯|西雅图|西雅圖|纽约|紐約|沪美|滬美|广美|廣美|深美|英国|英國|伦敦|倫敦|德国|德國|法国|法國|荷兰|荷蘭|瑞典|瑞士|意大利|義大利|西班牙|葡萄牙|波兰|波蘭|奥地利|奧地利|比利时|比利時|捷克|丹麦|丹麥|芬兰|芬蘭|爱尔兰|愛爾蘭|挪威|匈牙利|罗马尼亚|羅馬尼亞|希腊|希臘|土耳其|俄罗斯|俄羅斯|莫斯科|法兰克福|法蘭克福|阿姆斯特丹|苏黎世|蘇黎世|🇭🇰|🇹🇼|🇯🇵|🇰🇷|🇸🇬|🇺🇸|🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|🇮🇹|🇪🇸|🇵🇹|🇵🇱|🇦🇹|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇭🇺|🇷🇴|🇬🇷|🇹🇷|🇷🇺|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|重置|剩余|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|(?<![a-z])(?:direct|reject|hk|hkg|hongkong|tw|twn|taiwan|tpe|khh|jp|jpn|japan|nrt|hnd|kix|itm|tyo|kr|kor|korea|icn|gmp|sg|sgp|singapore|sin|us|usa|lax|sjc|jfk|ord|sea|iad|dfw|mia|uk|gbr|london|kingdom|lhr|lgw|de|deu|fr|fra|nl|nld|se|swe|ch|che|it|ita|es|esp|pt|prt|pl|pol|aut|bel|cz|cze|dk|dnk|fi|fin|ie|irl|nor|hu|hun|ro|rou|gr|grc|ru|rus|tr|tur|cdg|ams|arn|mad|lis|vie|waw|zrh|bru|used|total|expire|email|panel|channel|author)(?![a-z]))).*$'
-# 全部节点: 排除内置策略和机场的信息节点
-FilterALL: &FilterALL '^(?!.*(?i)(直连|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|重置|剩余|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|(?<![a-z])(?:direct|reject|used|total|expire|email|panel|channel|author)(?![a-z]))).*$'
+FilterHK: &FilterHK '(?i)(香港|沪港|滬港|广港|廣港|深港|京港|🇭🇰|hkg|hongkong|hong\s?kong)'
+FilterTW: &FilterTW "(?i)(台湾|臺灣|台北|臺北|台中|臺中|台南|臺南|沪台|滬台|广台|廣台|深台|🇹🇼|twn|taiwan|tpe|khh)"
+FilterJP: &FilterJP "(?i)(日本|東京|东京|大阪|埼玉|名古屋|福冈|福岡|沪日|滬日|广日|廣日|深日|川日|泉日|🇯🇵|jpn|japan|nrt|hnd|kix|itm|tyo)"
+FilterKR: &FilterKR "(?i)(韩国|韓國|首尔|首爾|沪韩|滬韩|广韩|廣韓|深韩|🇰🇷|kor|korea|icn|gmp)"
+FilterSG: &FilterSG "(?i)(新加坡|狮城|獅城|沪新|滬新|广新|廣新|深新|🇸🇬|sgp|singapore|sin)"
+FilterUS: &FilterUS '(?i)(美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|硅谷|凤凰城|鳳凰城|达拉斯|達拉斯|西雅图|西雅圖|纽约|紐約|沪美|滬美|广美|廣美|深美|🇺🇸|usa|united\s?states|lax|sjc|jfk|ord|sea|iad|dfw|mia)'
+FilterUK: &FilterUK "(?i)(英国|英國|伦敦|倫敦|🇬🇧|gbr|london|kingdom|lhr|lgw)"
+FilterEU: &FilterEU "(?i)(德国|德國|法国|法國|荷兰|荷蘭|瑞典|瑞士|意大利|義大利|西班牙|葡萄牙|波兰|波蘭|奥地利|奧地利|比利时|比利時|捷克|丹麦|丹麥|芬兰|芬蘭|爱尔兰|愛爾蘭|挪威|匈牙利|罗马尼亚|羅馬尼亞|希腊|希臘|土耳其|俄罗斯|俄羅斯|莫斯科|法兰克福|法蘭克福|阿姆斯特丹|苏黎世|蘇黎世|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|🇮🇹|🇪🇸|🇵🇹|🇵🇱|🇦🇹|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇭🇺|🇷🇴|🇬🇷|🇹🇷|🇷🇺|deu|fra|nld|swe|che|ita|esp|prt|pol|austria|belgium|cze|dnk|fin|irl|norway|hun|rou|grc|rus|tur|cdg|ams|arn|mad|lis|vie|waw|zrh|bru)"
+FilterOT: &FilterOT "(?i)(阿根廷|布宜诺斯艾利斯|🇦🇷|土耳其|伊斯坦布尔|安卡拉|🇹🇷|印度|孟买|新德里|班加罗尔|🇮🇳|加拿大|多伦多|温哥华|蒙特利尔|🇨🇦|澳大利亚|澳洲|悉尼|墨尔本|珀斯|🇦🇺|乌克兰|基辅|敖德萨|🇺🇦|俄罗斯|莫斯科|圣彼得堡|🇷🇺|德国|法兰克福|🇩🇪|法国|巴黎|🇫🇷|英国|伦敦|🇬🇧|韩国|首尔|🇰🇷|越南|河内|胡志明|🇻🇳|泰国|曼谷|🇹🇭|马来西亚|吉隆坡|🇲🇾|印度尼西亚|雅加达|🇮🇩|菲律宾|马尼拉|🇵🇭|巴西|圣保罗|🇧🇷|墨西哥|墨西哥城|🇲🇽|南非|约翰内斯堡|🇿🇦|埃及|开罗|🇪🇬|阿联酋|迪拜|🇦🇪|沙特|利雅得|🇸🇦|以色列|特拉维夫|🇮🇱|瑞士|苏黎世|🇨🇭|瑞典|斯德哥尔摩|🇸🇪|挪威|奥斯陆|🇳🇴|芬兰|赫尔辛基|🇫🇮|丹麦|哥本哈根|🇩🇰|波兰|华沙|🇵🇱|捷克|布拉格|🇨🇿|奥地利|维也纳|🇦🇹|比利时|布鲁塞尔|🇧🇪|西班牙|马德里|🇪🇸|意大利|罗马|米兰|🇮🇹|葡萄牙|里斯本|🇵🇹|爱尔兰|都柏林|🇮🇪|希腊|雅典|🇬🇷|罗马尼亚|布加勒斯特|🇷🇴|匈牙利|布达佩斯|🇭🇺|哈萨克斯坦|阿拉木图|🇰🇿|蒙古|乌兰巴托|🇲🇳|巴基斯坦|🇵🇰|孟加拉|🇧🇩|尼泊尔|🇳🇵|斯里兰卡|🇱🇰|冰岛|雷克雅未克|🇮🇸|卢森堡|🇱🇺|爱沙尼亚|🇪🇪|拉脱维亚|🇱🇻|立陶宛|🇱🇹)"
+FilterALL: &FilterALL "(?i).+"
 
-# 策略组候选列表模板
 SelectProxy:  &SelectProxy  {type: select, proxies: [全局代理, 故障转移, 香港, 台湾, 日本, 韩国, 新加坡, 美国, 英国, 欧洲, 其他地区, 手动选择, 直接连接]}
 SelectDirect: &SelectDirect {type: select, proxies: [直接连接, 全局代理, 故障转移, 香港, 台湾, 日本, 韩国, 新加坡, 美国, 英国, 欧洲, 其他地区, 手动选择]}
 SelectHK:     &SelectHK     {type: select, proxies: [香港, 全局代理, 故障转移, 台湾, 日本, 韩国, 新加坡, 美国, 英国, 欧洲, 其他地区, 手动选择, 直接连接]}
