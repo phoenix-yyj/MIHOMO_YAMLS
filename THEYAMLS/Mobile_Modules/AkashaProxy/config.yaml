@@ -62,30 +62,6 @@ SelectHK:     &SelectHK     {type: select, proxies: [香港, 全局代理, 故�
 SelectSG:     &SelectSG     {type: select, proxies: [新加坡, 全局代理, 故障转移, 香港, 台湾, 日本, 韩国, 美国, 英国, 欧洲, 其他地区, 手动选择, 直接连接]}
 SelectUS:     &SelectUS     {type: select, proxies: [美国, 全局代理, 故障转移, 香港, 台湾, 日本, 韩国, 新加坡, 英国, 欧洲, 其他地区, 手动选择, 直接连接]}
 
-
-# ############################################################################
-# ##                                                                        ##
-# ##   >>>>>>  在这里填写你的机场订阅链接 (本模板唯一必填项)  <<<<<<          ##
-# ##                                                                        ##
-# ##   把下面 url 的 https://example.com/airport 换成你自己的订阅地址即可。   ##
-# ##   多个机场就复制一份, 机场名(机场1/机场2)不能重复。                      ##
-# ##   不填 或 填错 会导致所有策略组为空, 面板里看不到任何节点。              ##
-# ##                                                                        ##
-# ############################################################################
-proxy-providers:
-  机场1:                                        # <-- 机场名, 随便改, 不能和其他机场重名
-    <<: *BaseProvider
-    url: 'https://example.com/airport'          # <-- ★★★ 必填: 换成你的机场订阅链接 ★★★
-    # path: ./proxy_providers/airport1.yaml     # 自定义保存路径, 非必填
-    # override: {additional-prefix: '[A] '}     # 给该机场所有节点加前缀, 非必填
-
-  # 有第二个机场就取消下面三行的注释
-  # 机场2:
-  #   <<: *BaseProvider
-  #   url: 'https://example.com/airport2'       # <-- 换成第二个机场的订阅链接
-
-
-# ==================== 基础配置 ====================
 mode: rule                        # 规则模式
 mixed-port: 7890                  # socks/http 混合代理端口
 redir-port: 7892                  # redirect 透明代理端口 (模块读取)
