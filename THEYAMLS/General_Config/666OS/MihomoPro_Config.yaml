@@ -337,82 +337,37 @@ proxy-groups:
     }
 
   # ==================== 下载策略组 ====================
-  # 机场 → 倍率 → 运营商；无倍率标记视为 1 倍，组合运营商标签同时归入对应分组
+  # 合并赔钱与一分节点；各运营商组自动选择延迟最低的节点
   - {
       name: 下载专用,
       type: select,
-      proxies: [赔钱下载, 一分下载],
+      proxies: [下载自动测速, 下载电信, 下载联通, 下载移动],
     }
   - {
-      name: 赔钱下载,
-      type: select,
-      proxies: [赔钱0.01倍, 赔钱0.1倍, 赔钱1倍及以上],
+      name: 下载自动测速,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗)',
+      hidden: true,
     }
   - {
-      name: 一分下载,
-      type: select,
-      proxies: [一分0.01倍, 一分0.1倍, 一分1倍及以上],
+      name: 下载电信,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*电信',
     }
-  # 倍率组直接列出该档全部节点，也可进入运营商子组；无运营商标签的节点可直接选择
-  - name: 赔钱0.01倍
-    type: select
-    include-all: true
-    filter: &DownloadPeiqian001 '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*[^0-9.]0\.01(倍率|倍|x)'
-    proxies: [赔钱0.01全部, 赔钱0.01电信, 赔钱0.01联通, 赔钱0.01移动]
-  - name: 赔钱0.1倍
-    type: select
-    include-all: true
-    filter: &DownloadPeiqian01 '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*[^0-9.]0\.1(倍率|倍|x)'
-    proxies: [赔钱0.1全部, 赔钱0.1电信, 赔钱0.1联通, 赔钱0.1移动]
-  - name: 赔钱1倍及以上
-    type: select
-    include-all: true
-    filter: &DownloadPeiqian '^(\[赔钱机场\]|〖赔钱机场〗)'
-    exclude-filter: &DownloadFractional '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)'
-    proxies: [赔钱高倍率全部, 赔钱高倍率电信, 赔钱高倍率联通, 赔钱高倍率移动]
-  - name: 一分0.01倍
-    type: select
-    include-all: true
-    filter: &DownloadYifen001 '(?i)^(\[一分机场\]|〖一分机场〗).*[^0-9.]0\.01(倍率|倍|x)'
-    proxies: [一分0.01全部, 一分0.01电信, 一分0.01联通, 一分0.01移动]
-  - name: 一分0.1倍
-    type: select
-    include-all: true
-    filter: &DownloadYifen01 '(?i)^(\[一分机场\]|〖一分机场〗).*[^0-9.]0\.1(倍率|倍|x)'
-    proxies: [一分0.1全部, 一分0.1电信, 一分0.1联通, 一分0.1移动]
-  - name: 一分1倍及以上
-    type: select
-    include-all: true
-    filter: &DownloadYifen '^(\[一分机场\]|〖一分机场〗)'
-    exclude-filter: *DownloadFractional
-    proxies: [一分高倍率全部, 一分高倍率电信, 一分高倍率联通, 一分高倍率移动]
-
-  - {name: 赔钱0.01全部, type: select, include-all: true, filter: *DownloadPeiqian001}
-  - {name: 赔钱0.1全部, type: select, include-all: true, filter: *DownloadPeiqian01}
-  - {name: 赔钱高倍率全部, type: select, include-all: true, filter: *DownloadPeiqian, exclude-filter: *DownloadFractional}
-  - {name: 一分0.01全部, type: select, include-all: true, filter: *DownloadYifen001}
-  - {name: 一分0.1全部, type: select, include-all: true, filter: *DownloadYifen01}
-  - {name: 一分高倍率全部, type: select, include-all: true, filter: *DownloadYifen, exclude-filter: *DownloadFractional}
-
-  # 同时匹配倍率和运营商；兼容运营商位于倍率前后，以及组合标签或推荐文字
-  - {name: 赔钱0.01电信, type: select, include-all: true, filter: '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*(电信.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*电信)'}
-  - {name: 赔钱0.01联通, type: select, include-all: true, filter: '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*(联通.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*联通)'}
-  - {name: 赔钱0.01移动, type: select, include-all: true, filter: '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*(移动.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*移动)'}
-  - {name: 赔钱0.1电信, type: select, include-all: true, filter: '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*(电信.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*电信)'}
-  - {name: 赔钱0.1联通, type: select, include-all: true, filter: '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*(联通.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*联通)'}
-  - {name: 赔钱0.1移动, type: select, include-all: true, filter: '(?i)^(\[赔钱机场\]|〖赔钱机场〗).*(移动.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*移动)'}
-  - {name: 赔钱高倍率电信, type: select, include-all: true, filter: '^(\[赔钱机场\]|〖赔钱机场〗).*电信', exclude-filter: *DownloadFractional}
-  - {name: 赔钱高倍率联通, type: select, include-all: true, filter: '^(\[赔钱机场\]|〖赔钱机场〗).*联通', exclude-filter: *DownloadFractional}
-  - {name: 赔钱高倍率移动, type: select, include-all: true, filter: '^(\[赔钱机场\]|〖赔钱机场〗).*移动', exclude-filter: *DownloadFractional}
-  - {name: 一分0.01电信, type: select, include-all: true, filter: '(?i)^(\[一分机场\]|〖一分机场〗).*(电信.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*电信)'}
-  - {name: 一分0.01联通, type: select, include-all: true, filter: '(?i)^(\[一分机场\]|〖一分机场〗).*(联通.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*联通)'}
-  - {name: 一分0.01移动, type: select, include-all: true, filter: '(?i)^(\[一分机场\]|〖一分机场〗).*(移动.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*移动)'}
-  - {name: 一分0.1电信, type: select, include-all: true, filter: '(?i)^(\[一分机场\]|〖一分机场〗).*(电信.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*电信)'}
-  - {name: 一分0.1联通, type: select, include-all: true, filter: '(?i)^(\[一分机场\]|〖一分机场〗).*(联通.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*联通)'}
-  - {name: 一分0.1移动, type: select, include-all: true, filter: '(?i)^(\[一分机场\]|〖一分机场〗).*(移动.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*移动)'}
-  - {name: 一分高倍率电信, type: select, include-all: true, filter: '^(\[一分机场\]|〖一分机场〗).*电信', exclude-filter: *DownloadFractional}
-  - {name: 一分高倍率联通, type: select, include-all: true, filter: '^(\[一分机场\]|〖一分机场〗).*联通', exclude-filter: *DownloadFractional}
-  - {name: 一分高倍率移动, type: select, include-all: true, filter: '^(\[一分机场\]|〖一分机场〗).*移动', exclude-filter: *DownloadFractional}
+  - {
+      name: 下载联通,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*联通',
+    }
+  - {
+      name: 下载移动,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*移动',
+    }
 
   # ==================== 媒体服务 ====================
   - {
