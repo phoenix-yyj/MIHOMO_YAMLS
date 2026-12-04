@@ -346,7 +346,8 @@ proxy-groups:
   - {
       name: 下载0.01倍,
       type: select,
-      proxies: [下载0.01倍自动测速, 下载0.01倍电信, 下载0.01倍联通, 下载0.01倍移动],
+      proxies:
+        [下载0.01倍自动测速, 下载0.01倍电信, 下载0.01倍联通, 下载0.01倍移动],
     }
   - {
       name: 下载0.1倍,
@@ -356,20 +357,88 @@ proxy-groups:
   - {
       name: 下载1倍及以上,
       type: select,
-      proxies: [下载高倍率自动测速, 下载高倍率电信, 下载高倍率联通, 下载高倍率移动],
+      proxies:
+        [下载高倍率自动测速, 下载高倍率电信, 下载高倍率联通, 下载高倍率移动],
     }
-  - {name: 下载0.01倍自动测速, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*[^0-9.]0\.01(倍率|倍|x)', hidden: true}
-  - {name: 下载0.1倍自动测速, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*[^0-9.]0\.1(倍率|倍|x)', hidden: true}
-  - {name: 下载高倍率自动测速, <<: *BaseUT, include-all: true, filter: '^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗)', exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)', hidden: true}
-  - {name: 下载0.01倍电信, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(电信.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*电信)'}
-  - {name: 下载0.01倍联通, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(联通.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*联通)'}
-  - {name: 下载0.01倍移动, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(移动.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*移动)'}
-  - {name: 下载0.1倍电信, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(电信.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*电信)'}
-  - {name: 下载0.1倍联通, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(联通.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*联通)'}
-  - {name: 下载0.1倍移动, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(移动.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*移动)'}
-  - {name: 下载高倍率电信, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*电信', exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)'}
-  - {name: 下载高倍率联通, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*联通', exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)'}
-  - {name: 下载高倍率移动, <<: *BaseUT, include-all: true, filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*移动', exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)'}
+  - {
+      name: 下载0.01倍自动测速,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*[^0-9.]0\.01(倍率|倍|x)',
+      hidden: true,
+    }
+  - {
+      name: 下载0.1倍自动测速,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*[^0-9.]0\.1(倍率|倍|x)',
+      hidden: true,
+    }
+  - {
+      name: 下载高倍率自动测速,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗)',
+      exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)',
+      hidden: true,
+    }
+  - {
+      name: 下载0.01倍电信,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(电信.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*电信)',
+    }
+  - {
+      name: 下载0.01倍联通,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(联通.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*联通)',
+    }
+  - {
+      name: 下载0.01倍移动,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(移动.*[^0-9.]0\.01(倍率|倍|x)|[^0-9.]0\.01(倍率|倍|x).*移动)',
+    }
+  - {
+      name: 下载0.1倍电信,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(电信.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*电信)',
+    }
+  - {
+      name: 下载0.1倍联通,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(联通.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*联通)',
+    }
+  - {
+      name: 下载0.1倍移动,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*(移动.*[^0-9.]0\.1(倍率|倍|x)|[^0-9.]0\.1(倍率|倍|x).*移动)',
+    }
+  - {
+      name: 下载高倍率电信,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*电信',
+      exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)',
+    }
+  - {
+      name: 下载高倍率联通,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*联通',
+      exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)',
+    }
+  - {
+      name: 下载高倍率移动,
+      <<: *BaseUT,
+      include-all: true,
+      filter: '(?i)^(\[赔钱机场\]|\[一分机场\]|〖赔钱机场〗|〖一分机场〗).*移动',
+      exclude-filter: '(?i)(^|[^0-9.])0(\.[0-9]+)?(倍率|倍|x)',
+    }
 
   # ==================== 媒体服务 ====================
   - {
@@ -730,6 +799,34 @@ rules:
   - RULE-SET,Streaming,国际媒体
   - RULE-SET,Apple,苹果服务
   - RULE-SET,Google,谷歌服务
+    # ---------- Windows Update / Defender 更新 ----------
+  - DOMAIN-SUFFIX,windowsupdate.com,DIRECT
+  - DOMAIN-SUFFIX,windowsupdate.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,update.microsoft.com,DIRECT
+  - DOMAIN,definitionupdates.microsoft.com,DIRECT
+
+  # ---------- 系统更新 / Store 应用下载 ----------
+  - DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,prod.do.dsp.mp.microsoft.com,DIRECT
+  - DOMAIN,tsfe.trafficshaping.dsp.mp.microsoft.com,DIRECT
+
+  # ---------- Microsoft Store 目录 / 获取 / 许可 ----------
+  - DOMAIN-SUFFIX,displaycatalog.mp.microsoft.com,DIRECT
+  - DOMAIN,purchase.md.mp.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,licensing.mp.microsoft.com,DIRECT
+
+  # ---------- Microsoft Store 内容 / 下载 CDN ----------
+  - DOMAIN-SUFFIX,storeedgefd.dsx.mp.microsoft.com,DIRECT
+  - DOMAIN,storesdk.dsx.mp.microsoft.com,DIRECT
+  - DOMAIN,livetileedge.dsx.mp.microsoft.com,DIRECT
+
+  # ---------- Microsoft Store 图片 / 许可证撤销 ----------
+  - DOMAIN,store-images.s-microsoft.com,DIRECT
+  - DOMAIN,img-prod-cms-rt-microsoft-com.akamaized.net,DIRECT
+  - DOMAIN,img-s-msn-com.akamaized.net,DIRECT
+  - DOMAIN,storecatalogrevocation.storequality.microsoft.com,DIRECT
+
+  # ---------- 其他微软服务 ----------
   - RULE-SET,Microsoft,微软服务
   - RULE-SET,Proxy,国外流量
   - RULE-SET,China,国内流量
